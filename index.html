@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Keller-Zirkel">
+<meta name="theme-color" content="#0f172a">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="dark">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Keller-Zirkel</title>
+<style>
+:root{
+  --bg:#0f172a; --card:#1e293b; --card2:#273449; --text:#f1f5f9; --muted:#94a3b8;
+  --work:#22c55e; --rest:#3b82f6; --warm:#f59e0b; --round:#a855f7; --danger:#ef4444;
+  --accent:var(--work);
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+button,select,input{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;-webkit-user-select:none;user-select:none}
+.hidden{display:none!important}
+.screen{padding:calc(var(--st) + 12px) calc(var(--sr) + 16px) calc(var(--sb) + 110px) calc(var(--sl) + 16px);max-width:720px;margin:0 auto}
+h1{font-size:28px;margin:4px 0 2px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:24px 0 10px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.card{background:var(--card);border-radius:16px;padding:14px}
+.hint{background:#1e3a5f;color:#cfe3ff;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px;line-height:1.4}
+.warnbox{background:#4a2c0a;color:#ffe2b8}
+
+/* Circuit chooser */
+.circuits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cbtn{background:var(--card);border:2px solid transparent;border-radius:14px;padding:12px;text-align:left;min-height:70px}
+.cbtn b{display:block;font-size:16px}
+.cbtn span{color:var(--muted);font-size:12px}
+.cbtn.sel{border-color:var(--work);background:#16352a}
+
+/* Station list */
+.station{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:6px 6px 6px 10px;margin-bottom:6px}
+.station .num{width:24px;color:var(--muted);font-weight:700;text-align:center;flex:none}
+.station select{flex:1;min-width:0;background:var(--card2);border:0;border-radius:10px;padding:10px 8px;font-size:16px;height:44px}
+.ibtn{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:var(--card2);font-size:18px}
+.row-btns{display:flex;gap:8px;margin-top:8px}
+.sbtn{flex:1;height:44px;border:0;border-radius:12px;background:var(--card2);font-size:15px}
+
+/* Settings */
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #2c3a50}
+.set:last-child{border-bottom:0}
+.set label{font-size:16px}
+.set small{display:block;color:var(--muted);font-size:12px}
+.stepper{display:flex;align-items:center;gap:6px;flex:none}
+.stepper button{width:44px;height:44px;border:0;border-radius:12px;background:var(--card2);font-size:22px;font-weight:600}
+.stepper output{min-width:56px;text-align:center;font-variant-numeric:tabular-nums;font-size:18px;font-weight:600}
+.switch{position:relative;width:56px;height:34px;flex:none}
+.switch input{opacity:0;width:calc(100% + 16px);height:calc(100% + 16px);left:-8px;top:-8px;margin:0;position:absolute;z-index:1}
+.switch span{position:absolute;inset:0;background:#475569;border-radius:20px;transition:.2s}
+.switch span::after{content:"";position:absolute;width:28px;height:28px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--work)}
+.switch input:checked+span::after{transform:translateX(22px)}
+.set select{background:var(--card2);border:0;border-radius:10px;padding:8px;font-size:16px;height:44px;max-width:60%}
+input[type=range]{width:150px;height:44px;accent-color:var(--work)}
+
+.startbar{position:fixed;left:0;right:0;bottom:0;padding:12px calc(var(--sr) + 16px) calc(var(--sb) + 12px) calc(var(--sl) + 16px);
+  background:linear-gradient(transparent,var(--bg) 30%);z-index:5}
+.startbar .inner{max-width:720px;margin:0 auto}
+.bigbtn{width:100%;height:64px;border:0;border-radius:18px;background:var(--work);color:#052e16;font-size:22px;font-weight:800}
+.bigbtn small{display:block;font-size:13px;font-weight:600;opacity:.8}
+.linkbtn{background:none;border:0;color:#93c5fd;font-size:15px;padding:10px 0;min-height:44px}
+.resume{background:#3b2a07;border-radius:14px;padding:12px;margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.resume p{margin:0;flex:1 1 200px;font-size:14px}
+.resume button{height:44px;border:0;border-radius:10px;padding:0 14px;background:var(--warm);color:#000;font-weight:700}
+.resume button.alt{background:var(--card2);color:var(--text)}
+
+/* Workout */
+#workout{position:fixed;inset:0;display:flex;flex-direction:column;
+  padding:calc(var(--st) + 8px) calc(var(--sr) + 14px) calc(var(--sb) + 10px) calc(var(--sl) + 14px);
+  background:var(--bg);overflow:hidden}
+#workout::before{content:"";position:absolute;inset:0;background:var(--accent);opacity:.13;pointer-events:none;transition:background .3s}
+.wtop{display:flex;align-items:center;gap:10px;position:relative}
+.chip{background:var(--accent);color:#000;font-weight:800;border-radius:999px;padding:6px 12px;font-size:15px;letter-spacing:.05em;transition:background .3s}
+.wpos{flex:1;color:var(--muted);font-size:15px;font-weight:600}
+.xbtn{width:48px;height:48px;border:0;border-radius:14px;background:var(--card);font-size:22px}
+.prog{height:6px;background:var(--card);border-radius:3px;margin:10px 0 0;overflow:hidden;position:relative}
+.prog i{display:block;height:100%;background:var(--muted);width:0}
+.wmain{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;position:relative;text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0}
+.wmain>:first-child{margin-top:auto}.wmain>:last-child{margin-bottom:auto}
+.timer{font-size:min(32vw,17vh);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.03em;color:var(--accent);transition:color .3s}
+.timer.last{color:var(--danger);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.segbar{width:min(80%,420px);height:10px;border-radius:5px;background:var(--card);overflow:hidden;margin:10px 0 6px}
+.segbar i{display:block;height:100%;background:var(--accent);width:0}
+.label-small{color:var(--muted);font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;min-height:20px}
+.exname{font-size:clamp(24px,7vw,40px);font-weight:800;margin:2px 0 4px;line-height:1.1}
+.sidebanner{background:var(--warm);color:#000;font-weight:800;border-radius:10px;padding:6px 14px;font-size:20px;margin:4px 0;animation:pulse 1s 3}
+.extra{color:#cbd5e1;font-size:16px;max-width:560px;margin:2px 0;line-height:1.35}
+.cues{list-style:none;padding:0;margin:6px 0 0;max-width:560px;text-align:left;font-size:15px;line-height:1.4;color:#e2e8f0}
+.cues li{padding-left:22px;position:relative;margin:3px 0}
+.cues li::before{content:"✓";position:absolute;left:0;color:var(--accent)}
+.figwrap{width:min(32vw,15vh,180px);aspect-ratio:1;color:var(--text);margin:6px 0}
+.next{position:relative;background:var(--card);border-radius:14px;padding:10px 14px;font-size:15px;color:var(--muted);text-align:center;margin-top:6px}
+.next b{color:var(--text)}
+.ctrls{display:flex;gap:12px;justify-content:center;margin-top:10px;position:relative}
+.ctrls button{height:72px;border:0;border-radius:20px;background:var(--card);flex:1;max-width:120px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.ctrls svg{width:34px;height:34px;fill:currentColor}
+.ctrls .play{background:var(--accent);color:#000;max-width:180px;flex:1.6;transition:background .3s}
+.infobtn{position:relative;border:0;background:none;color:#93c5fd;font-size:15px;min-height:44px;padding:6px 10px}
+.tapaudio{position:absolute;inset:0;background:rgba(15,23,42,.92);display:flex;align-items:center;justify-content:center;z-index:20;padding:30px}
+.tapaudio button{background:var(--warm);color:#000;border:0;border-radius:18px;font-size:22px;font-weight:800;padding:20px 26px}
+
+@media (max-height:780px){ .wcues li:nth-child(n+4){display:none} .figwrap{width:min(28vw,12vh,150px)} }
+@media (max-height:640px){ .wcues li:nth-child(n+3){display:none} #workout .figwrap{display:none} .exname{font-size:26px} .ctrls button{height:62px} }
+@media (orientation:landscape) and (max-height:520px){
+  .wmain{flex-direction:row;gap:24px;align-items:flex-start}
+  .wmain>.left,.wmain>.right{flex:1 1 0;margin:auto 0!important;display:flex;flex-direction:column;align-items:center}
+  .timer{font-size:min(20vw,38vh)}
+  #workout .figwrap{display:none}
+  .exname{font-size:clamp(20px,4vw,30px)}
+  .extra{font-size:14px}
+  .cues{font-size:14px} .wcues li:nth-child(n+3){display:none}
+  .next{padding:6px 12px;margin-top:4px}
+  .ctrls{margin-top:6px} .ctrls button{height:52px}
+}
+@media (orientation:portrait),(min-height:521px){ .wmain .left,.wmain .right{display:flex;flex-direction:column;align-items:center;width:100%} }
+
+/* Done */
+#done{text-align:center;padding-top:calc(var(--st) + 60px)}
+#done .big{font-size:72px}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;
+  padding:18px calc(var(--sr) + 18px) calc(var(--sb) + 18px) calc(var(--sl) + 18px);-webkit-overflow-scrolling:touch}
+.sheet h3{margin:0 0 2px;font-size:24px}
+.sheet .muscle{color:var(--muted);margin:0 0 8px}
+.sheet dl{margin:10px 0 0}
+.sheet dt{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-top:12px}
+.sheet dd{margin:4px 0 0;line-height:1.45}
+.sheet .figwrap{width:150px;margin:6px auto}
+.sheet .close{width:100%;height:50px;border:0;border-radius:14px;background:var(--card2);margin-top:18px;font-size:17px;font-weight:600}
+.libitem{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--card2);border:0;border-radius:12px;padding:12px;margin:6px 0;min-height:48px}
+.libitem span{color:var(--muted);font-size:13px}
+
+/* Stick figure */
+.fig{width:100%;height:100%;overflow:visible;
+  --u0:-12deg;--u1:-12deg;--f0:0deg;--f1:0deg;--l0:-10deg;--l1:-10deg;--ls0:1;--ls1:1;
+  --fx0:0px;--fx1:0px;--ty0:0px;--ty1:0px;--ur0:0deg;--ur1:0deg;--us0:1;--us1:1;--fy0:0px;--fy1:0px;--dur:1s}
+.fig *{transform-box:view-box}
+.fig line{stroke:currentColor;stroke-width:5;stroke-linecap:round}
+.fig .head{fill:none;stroke:currentColor;stroke-width:5}
+.fig .hand{fill:var(--accent)}
+.fig .floor{stroke:#475569;stroke-width:2}
+.p-fig{transform-origin:50px 88px;animation:kFig var(--dur) ease-in-out infinite alternate}
+.p-legs{transform-origin:50px 88px;animation:kLegs var(--dur) ease-in-out infinite alternate}
+.p-legR,.p-legL{transform-origin:50px 56px;animation:kLeg var(--dur) ease-in-out infinite alternate}
+.p-upper{transform-origin:50px 56px;animation:kUpper var(--dur) ease-in-out infinite alternate}
+.p-uaR,.p-uaL{transform-origin:50px 31px;animation:kUa var(--dur) ease-in-out infinite alternate}
+.p-faR,.p-faL{transform-origin:50px 44px;animation:kFa var(--dur) ease-in-out infinite alternate}
+.p-uaR,.p-faR,.p-legR{--s:1}
+.p-uaL,.p-faL,.p-legL{--s:-1}
+@keyframes kFig{from{transform:translate(var(--fx0),var(--fy0))}to{transform:translate(var(--fx1),var(--fy1))}}
+@keyframes kLegs{from{transform:scaleY(var(--ls0))}to{transform:scaleY(var(--ls1))}}
+@keyframes kLeg{from{transform:rotate(calc(var(--l0) * var(--s)))}to{transform:rotate(calc(var(--l1) * var(--s)))}}
+@keyframes kUpper{from{transform:translateY(var(--ty0)) rotate(var(--ur0)) scaleY(var(--us0))}to{transform:translateY(var(--ty1)) rotate(var(--ur1)) scaleY(var(--us1))}}
+@keyframes kUa{from{transform:rotate(calc(var(--u0) * var(--s)))}to{transform:rotate(calc(var(--u1) * var(--s)))}}
+@keyframes kFa{from{transform:rotate(calc(var(--f0) * var(--s)))}to{transform:rotate(calc(var(--f1) * var(--s)))}}
+.a-squat{--ty1:11px;--ls1:.64;--u0:-25deg;--u1:-25deg;--f0:-140deg;--f1:-140deg;--l0:-14deg;--l1:-14deg;--dur:1.1s}
+.a-jump{--u0:-15deg;--u1:-165deg;--l0:-6deg;--l1:-22deg;--fy1:-5px;--dur:.45s}
+.a-rope{--u0:-30deg;--u1:-38deg;--f0:-50deg;--f1:-75deg;--l0:-5deg;--l1:-5deg;--fy1:-6px;--dur:.3s}
+.a-run{--u0:-5deg;--u1:-40deg;--f0:-90deg;--f1:-90deg;--l0:-25deg;--l1:12deg;--fy1:-3px;--dur:.35s}
+.a-punch{--u0:-25deg;--u1:-95deg;--f0:-150deg;--f1:-5deg;--l0:-14deg;--l1:-14deg;--dur:.35s}
+.a-press{--u0:-90deg;--u1:-172deg;--f0:-95deg;--f1:-5deg;--dur:1.2s}
+.a-pulldown{--u0:-165deg;--u1:-110deg;--f0:-10deg;--f1:-75deg;--dur:1.2s}
+.a-row{--u0:-70deg;--u1:-25deg;--f0:0deg;--f1:-120deg;--dur:1.1s}
+.a-pushdown{--u0:-12deg;--u1:-12deg;--f0:-150deg;--f1:-10deg;--dur:1s}
+.a-curl{--u0:-10deg;--u1:-10deg;--f0:-5deg;--f1:-150deg;--dur:1.1s}
+.a-pushfwd{--u0:-50deg;--u1:-90deg;--f0:-110deg;--f1:0deg;--dur:1.1s}
+.a-raise{--u0:-8deg;--u1:-88deg;--f0:0deg;--f1:0deg;--dur:1.2s}
+.a-hinge{--us1:.62;--ty1:4px;--u0:-5deg;--u1:-5deg;--l0:-8deg;--l1:-8deg;--dur:1.4s}
+.a-twist{--ur0:-18deg;--ur1:18deg;--u0:-40deg;--u1:-40deg;--f0:-100deg;--f1:-100deg;--l0:-14deg;--l1:-14deg;--dur:1.2s}
+.a-calf{--fy1:-6px;--dur:.8s}
+.a-crunch{--us1:.8;--ty1:4px;--u0:-150deg;--u1:-150deg;--f0:-150deg;--f1:-150deg;--dur:1.1s}
+.a-lift{--u0:-160deg;--u1:-176deg;--fx1:4px;--l0:-4deg;--l1:-4deg;--dur:1.2s}
+.a-bridge{--fx1:6px;--u0:-15deg;--u1:-15deg;--l0:-20deg;--l1:-20deg;--dur:1.2s}
+.a-punch .p-uaL,.a-punch .p-faL,.a-run .p-uaL,.a-run .p-faL,.a-run .p-legR{animation-delay:calc(var(--dur) * -1)}
+.paused .fig *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.fig *{animation:none!important}.timer.last,.sidebanner{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen">
+  <h1>🏋️ Keller-Zirkel</h1>
+  <p class="sub">Rundlauf-Timer · Aufwärmen + Stationen im Kreis</p>
+  <div id="resumeBox" class="resume hidden">
+    <p id="resumeText">Unterbrochenes Training gefunden.</p>
+    <button id="resumeYes">Fortsetzen</button>
+    <button id="resumeNo" class="alt">Verwerfen</button>
+  </div>
+
+  <h2>Zirkel wählen</h2>
+  <div id="circuits" class="circuits"></div>
+
+  <h2>Stationen <span id="stCount"></span></h2>
+  <div id="stations"></div>
+  <div class="row-btns">
+    <button class="sbtn" id="addSt">＋ Station</button>
+    <button class="sbtn" id="resetSt">↺ Zurücksetzen</button>
+  </div>
+
+  <h2>Aufwärmen</h2>
+  <div class="card">
+    <div class="set"><label for="warmupOn">Aufwärmen</label><div class="switch"><input type="checkbox" id="warmupOn"><span></span></div></div>
+    <div class="set"><label for="warmupId">Art</label><select id="warmupId"></select></div>
+    <div class="set"><label>Blöcke</label><div class="stepper" data-key="warmupBlocks"></div></div>
+    <div class="set"><label>Dauer je Block</label><div class="stepper" data-key="warmupWork"></div></div>
+  </div>
+
+  <h2>Zeiten</h2>
+  <div class="card">
+    <div class="set"><label>Übung<small>Arbeitszeit pro Station</small></label><div class="stepper" data-key="work"></div></div>
+    <div class="set"><label>Pause<small>zwischen Stationen</small></label><div class="stepper" data-key="rest"></div></div>
+    <div class="set"><label>Rundenpause<small>nach Station 7 · 0 = normale Pause</small></label><div class="stepper" data-key="roundRest"></div></div>
+    <div class="set"><label>Runden</label><div class="stepper" data-key="rounds"></div></div>
+  </div>
+
+  <h2>Ton</h2>
+  <div class="card">
+    <div class="set"><label for="sound">Signaltöne<small>3-2-1, Start, Stopp, Seitenwechsel</small></label><div class="switch"><input type="checkbox" id="sound"><span></span></div></div>
+    <div class="set"><label for="volume">Lautstärke Töne</label><input type="range" id="volume" min="0.1" max="1" step="0.1"></div>
+    <div class="set"><label for="voice">Sprachansage<small>nennt die nächste Übung – kann Spotify kurz unterbrechen</small></label><div class="switch"><input type="checkbox" id="voice"><span></span></div></div>
+    <div class="set"><label>Test</label><button class="sbtn" style="flex:none;padding:0 18px" id="testSound">🔊 Ton testen</button></div>
+  </div>
+  <div class="hint">🎧 <b>Spotify:</b> Musik einfach weiterlaufen lassen – die Töne mischen sich darüber.<br>
+    🔕 <b>Lautlos-Schalter (seitlich) muss AUS sein</b>, sonst hört man keine Töne.<br>
+    📱 Der Bildschirm bleibt während des Trainings an. Geht er trotzdem aus (ältere iOS-Versionen): Einstellungen → Anzeige → Automatische Sperre → Nie.</div>
+  <div id="wakeWarn" class="hint warnbox hidden">⚠️ Dieser Browser kann den Bildschirm nicht wach halten. Bitte in den iPhone-Einstellungen „Automatische Sperre“ auf „Nie“ stellen.</div>
+
+  <button class="linkbtn" id="openLib">📖 Alle Übungen ansehen</button>
+</section>
+
+<div class="startbar" id="startbar"><div class="inner">
+  <button class="bigbtn" id="startBtn">▶ Training starten<small id="totalTime"></small></button>
+</div></div>
+
+<!-- ============ WORKOUT ============ -->
+<section id="workout" class="hidden">
+  <div class="wtop">
+    <span class="chip" id="wChip">ÜBUNG</span>
+    <span class="wpos" id="wPos"></span>
+    <button class="xbtn" id="stopBtn" aria-label="Training beenden">✕</button>
+  </div>
+  <div class="prog"><i id="wProg"></i></div>
+  <div class="wmain">
+    <div class="left">
+      <div class="label-small" id="wLabel"></div>
+      <div class="timer" id="wTimer">2:30</div>
+      <div class="segbar"><i id="wSeg"></i></div>
+      <div class="figwrap" id="wFig"></div>
+    </div>
+    <div class="right">
+      <div class="exname" id="wName"></div>
+      <div class="sidebanner hidden" id="wSide">↔ SEITE WECHSELN</div>
+      <div class="extra" id="wExtra"></div>
+      <ul class="cues wcues" id="wCues"></ul>
+      <button class="infobtn" id="wInfo">ⓘ Details &amp; Varianten</button>
+    </div>
+  </div>
+  <div class="next" id="wNext"></div>
+  <div class="ctrls">
+    <button id="prevBtn" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button id="playBtn" class="play" aria-label="Pause"></button>
+    <button id="skipBtn" aria-label="Überspringen"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>
+  </div>
+  <div class="tapaudio hidden" id="tapAudio"><button id="tapAudioBtn">🔊 Antippen zum Weitermachen</button></div>
+</section>
+
+<!-- ============ DONE ============ -->
+<section id="done" class="screen hidden">
+  <div class="big">🏆</div>
+  <h1>Geschafft!</h1>
+  <p class="sub" id="doneText"></p>
+  <div style="max-width:400px;margin:30px auto 0"><button class="bigbtn" id="homeBtn">Zurück zur Übersicht</button></div>
+</section>
+
+<div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+'use strict';
+/* =================== DATEN =================== */
+const EX = {
+  goblet_squat:{name:'Goblet Squat',group:'Beine',muscle:'Quadrizeps, Gesäss, Rumpf',anim:'squat',
+    cues:['Kurzhantel senkrecht vor der Brust','Füsse schulterbreit','Hüfte nach hinten-unten, Knie folgen den Zehen','Brust bleibt aufrecht'],
+    mistake:'Fersen heben ab, Knie fallen nach innen.',easier:'Ohne Gewicht auf die Bank absitzen.',harder:'3 s runter, 1 s Pause unten.',
+    tip:'3 × 45 s, dazwischen Hantel kurz abstellen.'},
+  db_bench_press:{name:'Kurzhantel-Bankdrücken',group:'Brust',muscle:'Brust, vordere Schulter, Trizeps',anim:'pushfwd',
+    cues:['Schulterblätter zusammen und nach unten','Ellbogen ca. 45° vom Körper','Gerade nach oben drücken','Füsse fest am Boden'],
+    mistake:'Ellbogen 90° seitlich abgespreizt – belastet die Schulter.',easier:'Liegestütz mit Händen auf der Bank.',harder:'3 s absenken oder einarmig.',
+    tip:'Leichtes Gewicht, oben kurz durchatmen.'},
+  db_row:{name:'Kurzhantel-Rudern einarmig',group:'Rücken',muscle:'Latissimus, Rhomboiden, Bizeps',anim:'row',sides:true,
+    cues:['Knie und Hand auf der Bank, Rücken flach','Hantel zur Hüfte ziehen','Schulterblatt zur Wirbelsäule','Kontrolliert ablassen'],
+    mistake:'Oberkörper dreht auf, Schwung holen.',easier:'Leichtere Hantel.',harder:'2 s oben halten.',
+    tip:'Halbzeit: Seite wechseln (Ton).'},
+  boxsack_combo:{name:'Boxsack-Kombinationen',group:'Kondition',muscle:'Schultern, Rumpf, Kondition',anim:'punch',
+    cues:['Bandagen + Boxhandschuhe!','Deckung oben, Kinn runter','Jab–Cross (1-2), dann Haken','Hüfte dreht mit'],
+    mistake:'Handgelenk knickt beim Treffer ab; Hände fallen nach dem Schlag runter.',easier:'Nur 1-2 in ruhigem Tempo.',harder:'20 s Vollgas / 10 s locker.',
+    tip:'Je 30 s: Jab/Cross → Haken → Uppercuts → freie Kombis → Speed.'},
+  romanian_deadlift:{name:'Rumänisches Kreuzheben',group:'Beine',muscle:'Beinbeuger, Gesäss, unterer Rücken',anim:'hinge',
+    cues:['Knie leicht gebeugt','Hüfte nach hinten schieben','Gewicht nah an den Beinen','Rücken gerade, Gesäss anspannen beim Hochkommen'],
+    mistake:'Runder Rücken, aus den Knien statt aus der Hüfte beugen.',easier:'Mit Besenstiel oder leichten Kurzhanteln.',harder:'Einbeinig mit Kurzhantel.',
+    tip:'Leichter als gedacht, 3 s runter. Seitlich in den Spiegel schauen.'},
+  overhead_press:{name:'Schulterdrücken über Kopf',group:'Schultern',muscle:'Schultern, Trizeps, Rumpf',anim:'press',
+    cues:['Stehend, Bauch und Gesäss fest','Hanteln/Scheibe auf Schulterhöhe','Senkrecht über den Kopf drücken','Kein Hohlkreuz'],
+    mistake:'Hohlkreuz, Schwung aus den Beinen.',easier:'Sitzend auf der Bank.',harder:'Einarmig (mehr Rumpfarbeit).',
+    tip:'Abwechselnd links/rechts drücken.'},
+  pallof_press:{name:'Pallof Press (Seilzug)',group:'Core',muscle:'Schräge & tiefe Bauchmuskeln',anim:'pushfwd',sides:true,
+    cues:['Seitlich zum Seilzug (Brusthöhe)','Griff an der Brust','Arme nach vorne strecken, 2 s halten','Nicht mitdrehen lassen'],
+    mistake:'Oberkörper dreht mit, zu viel Gewicht.',easier:'Breiterer Stand oder halbkniend.',harder:'Enger Stand, länger halten.',
+    tip:'Halbzeit: Seite wechseln (Ton).'},
+  split_squat:{name:'Split Squat (ein Bein vorne)',group:'Beine',muscle:'Quadrizeps, Gesäss',anim:'squat',sides:true,
+    cues:['Grosser Schritt, Füsse hüftbreit','Senkrecht runter, hinteres Knie fast am Boden','Vorderes Knie über dem Fuss','Oberkörper aufrecht'],
+    mistake:'Zu schmale Spur, vorderes Knie fällt nach innen.',easier:'Ohne Gewicht, an der Wand abstützen.',harder:'Bulgarian Split Squat: hinterer Fuss auf der Bank.',
+    tip:'Halbzeit: Bein wechseln (Ton).'},
+  lat_pulldown:{name:'Latzug (Seilzug oben)',group:'Rücken',muscle:'Latissimus, Bizeps',anim:'pulldown',
+    cues:['Brust raus, leicht zurücklehnen','Stange zur oberen Brust','Ellbogen nach unten-hinten','Langsam zurück, oben strecken'],
+    mistake:'Hinter den Nacken ziehen, mit dem Oberkörper schwingen.',easier:'Weniger Gewicht, halbkniend.',harder:'Einarmig oder 2 s halten.',
+    tip:'3 × 45 s, oben komplett strecken.'},
+  cable_woodchopper:{name:'Holzhacker (Seilzug)',group:'Core',muscle:'Schräge Bauchmuskeln, Rumpf',anim:'twist',sides:true,
+    cues:['Seil oben seitlich','Diagonal runter zum anderen Knie','Drehung aus Hüfte & Rumpf, Arme lang','Kontrolliert zurück'],
+    mistake:'Nur aus den Armen ziehen, Rundrücken.',easier:'Kleinerer Bewegungsweg.',harder:'Von unten nach oben (Reverse Chop).',
+    tip:'Halbzeit: Seite wechseln (Ton).'},
+  calf_raise:{name:'Wadenheben an der Treppe',group:'Beine',muscle:'Waden',anim:'calf',
+    cues:['Fussballen auf der Stufenkante','Am Geländer halten','Fersen tief absenken','Auf die Zehenspitzen, 1 s halten'],
+    mistake:'Wippen ohne vollen Bewegungsweg.',easier:'Am Boden.',harder:'Einbeinig oder mit Kurzhantel.',
+    tip:'30 s beidbeinig, 30 s links, 30 s rechts – wiederholen.'},
+  biceps_curl:{name:'Bizepscurls',group:'Arme',muscle:'Bizeps, Unterarme',anim:'curl',
+    cues:['Ellbogen bleiben am Körper','Hochcurlen, oben anspannen','2–3 s ablassen'],
+    mistake:'Schwung aus dem Rücken.',easier:'Abwechselnd curlen.',harder:'Langsam ablassen, Hammer- und normale Curls mischen.',
+    tip:'Zeit dritteln: normal → Hammercurl → abwechselnd.'},
+  superman:{name:'Superman (unterer Rücken)',group:'Rücken',muscle:'Unterer Rücken, Gesäss',anim:'lift',lie:true,
+    cues:['Bauchlage auf der Matte, Arme nach vorne','Arme, Brust und Beine leicht anheben','2 s halten, Blick zum Boden'],
+    mistake:'Kopf in den Nacken, zu hoch reissen.',easier:'Bird Dog im Vierfüsslerstand.',harder:'5 s halten oder „Schwimmen“.',
+    tip:'Wechsel: 10× Superman / 20 s Bird Dog.'},
+  triceps_pushdown:{name:'Trizepsdrücken am Seil',group:'Arme',muscle:'Trizeps',anim:'pushdown',
+    cues:['Seilzug oben, Ellbogen fix am Körper','Seil nach unten drücken','Unten auseinanderziehen','Langsam hoch'],
+    mistake:'Ellbogen wandern nach vorne, Oberkörper drückt mit.',easier:'Weniger Gewicht.',harder:'Einarmig oder Überkopf mit Seil.',
+    tip:'3 × 45 s Blöcke.'},
+  burpees:{name:'Burpees',group:'Kondition',muscle:'Ganzkörper, Kondition',anim:'jump',
+    cues:['In die Hocke, Hände auf den Boden','Füsse zurück in den Liegestütz','Füsse vor, Strecksprung'],
+    mistake:'Hohlkreuz im Liegestütz, hart landen.',easier:'Ohne Sprung, Schritt zurück statt springen.',harder:'Mit Liegestütz.',
+    tip:'Fester Rhythmus, z. B. alle 10 s ein Burpee – nicht lossprinten.'},
+  cable_row:{name:'Rudern am Seilzug unten',group:'Rücken',muscle:'Mittlerer Rücken, Latissimus, Bizeps',anim:'row',
+    cues:['Rücken gerade','Griff zum Bauchnabel ziehen','Schulterblätter zusammen','Kontrolliert zurück'],
+    mistake:'Rücken rundet sich, Ruck mit dem Oberkörper.',easier:'Weniger Gewicht.',harder:'Einarmig oder 2 s halten.',
+    tip:'3 × 45 s, Griff wechseln (eng/breit).'},
+  sumo_squat:{name:'Breite Kniebeuge (Sumo)',group:'Beine',muscle:'Gesäss, Adduktoren, Quadrizeps',anim:'squat',
+    cues:['Breiter Stand, Zehen nach aussen','Hantel hängt zwischen den Beinen','Knie nach aussen drücken, tief gehen'],
+    mistake:'Knie kippen nach innen, Rundrücken.',easier:'Ohne Gewicht.',harder:'Unten 2 s halten oder Pulse-Squats.',
+    tip:'Letzte 30 s kleine Pulsbewegungen unten.'},
+  crunch_mix:{name:'Bauch-Kombi (Rumpfbeugen)',group:'Core',muscle:'Gerader & schräger Bauchmuskel',anim:'crunch',lie:true,
+    cues:['1. Drittel: normale Crunches','2. Drittel: mit Drehung links/rechts (Ellbogen zum Knie)','3. Drittel: steil auf der Schrägbank (oder Füsse erhöht)'],
+    mistake:'Am Nacken ziehen.',easier:'Arme vor der Brust, kleiner Weg.',harder:'Hantelscheibe auf der Brust, Bank steiler.',
+    tip:'Zeit dritteln: normal → seitlich → steil.'},
+  face_pull:{name:'Face Pull (Seilzug)',group:'Schultern',muscle:'Hintere Schulter, oberer Rücken',anim:'row',
+    cues:['Seil auf Augenhöhe','Richtung Gesicht ziehen, Hände neben die Ohren','Ellbogen hoch und aussen','1 s halten'],
+    mistake:'Zu schwer, Zug mit dem Oberkörper.',easier:'Leichtes Gewicht.',harder:'2 s halten mit Aussenrotation.',
+    tip:'Leicht wählen, 2× 10 s Halten einbauen.'},
+  mountain_climber:{name:'Mountain Climbers',group:'Kondition',muscle:'Rumpf, Schultern, Kondition',anim:'run',lie:true,
+    cues:['Hoher Liegestütz, Hände unter den Schultern','Knie abwechselnd zur Brust','Hüfte bleibt tief'],
+    mistake:'Hüfte zu hoch, Schultern hinter den Händen.',easier:'Hände auf der Bank, langsam.',harder:'Schnell oder Cross-Body.',
+    tip:'30 s schnell / 20 s langsam / 10 s Plank.'},
+  front_raise:{name:'Frontheben (Kurzhantel)',group:'Schultern',muscle:'Vordere Schulter',anim:'raise',
+    cues:['Arme fast gestreckt','Bis Schulterhöhe heben','Langsam senken, kein Schwung'],
+    mistake:'Über Schulterhöhe gehen, schwingen.',easier:'Abwechselnd.',harder:'Hantelscheibe beidhändig.',
+    tip:'Sehr leicht wählen, abwechselnd links/rechts.'},
+  plank_shoulder_tap:{name:'Plank mit Schulter-Tippen',group:'Core',muscle:'Rumpf, Schultern',anim:'twist',lie:true,
+    cues:['Hoher Liegestütz, Füsse breit','Hand tippt gegenüberliegende Schulter','Hüfte bleibt ruhig'],
+    mistake:'Hüfte schaukelt.',easier:'Auf den Knien.',harder:'Füsse eng.',
+    tip:'40 s Taps / 10 s Unterarmstütz.'},
+  dead_bug:{name:'Dead Bug',group:'Core',muscle:'Tiefe Bauchmuskeln',anim:'run',lie:true,
+    cues:['Rückenlage, Arme hoch, Knie 90°','Gegengleich Arm und Bein strecken','Unterer Rücken bleibt am Boden'],
+    mistake:'Hohlkreuz.',easier:'Nur die Beine bewegen.',harder:'Leichte Kurzhantel in den Händen.',
+    tip:'Langsam, 3 s pro Seite.'},
+  glute_bridge:{name:'Hip Thrust / Glute Bridge',group:'Beine',muscle:'Gesäss, Beinbeuger',anim:'bridge',lie:true,
+    cues:['Schultern auf der Bank (oder Rücken auf der Matte)','Hüfte hochdrücken, Gesäss anspannen','Rippen unten lassen'],
+    mistake:'Hohlkreuz statt Hüftstreckung.',easier:'Am Boden.',harder:'Einbeinig oder Langhantel auf der Hüfte.',
+    tip:'Letzte 30 s oben halten mit kleinen Pulsen.'},
+  /* Aufwärmen */
+  jump_rope:{name:'Springseil',group:'Aufwärmen',muscle:'Kondition, Waden',anim:'rope',warm:true,
+    blocks:['Grundsprung locker','Wechselschritt','Seitwärts-Hüpfer','30 s schnell / 30 s locker'],
+    cues:['Auf den Fussballen landen','Handgelenke drehen, nicht Arme','Locker und aufrecht'],
+    mistake:'Zu hoch springen.',easier:'Ohne Seil die Bewegung imitieren.',harder:'Doppelsprünge einstreuen.',tip:'Locker beginnen, im letzten Block steigern.'},
+  jumping_jacks:{name:'Hampelmann-Mix',group:'Aufwärmen',muscle:'Ganzkörper',anim:'jump',warm:true,
+    blocks:['Langsame Hampelmänner','Hampelmann + Kniehebelauf','Mobilisation: Arm-/Hüftkreisen, Ausfallschritt mit Drehung','Hampelmann + 5 Kniebeugen im Wechsel'],
+    cues:['Leise landen','Arme ganz nach oben','Rumpf leicht angespannt'],
+    mistake:'Hart auf den Fersen landen.',easier:'Step-Jacks ohne Sprung.',harder:'Tempo erhöhen.',tip:'Puls langsam hochfahren.'},
+  treadmill_warmup:{name:'Laufband',group:'Aufwärmen',muscle:'Kondition',anim:'run',warm:true,
+    blocks:['Gehen 6 km/h','Joggen 8 km/h','Laufen 10 km/h','3 % Steigung, Tempo angenehm'],
+    cues:['Aufrecht laufen','Nicht am Geländer festhalten','In den Pausen absteigen, Arme & Hüfte kreisen'],
+    mistake:'Zu schnell starten.',easier:'Nur gehen, Steigung nutzen.',harder:'Schneller oder mehr Steigung.',tip:'In der Pause Band anhalten.'},
+  shadow_boxing:{name:'Schattenboxen & Boxsack',group:'Aufwärmen',muscle:'Schultern, Kondition',anim:'punch',warm:true,
+    blocks:['Schattenboxen locker mit Fussarbeit','Leichte Jabs am Sack','Kombinationen mit 50 % Kraft','Mobilisation + 10 Kniebeugen'],
+    cues:['Am Sack: Bandagen + Handschuhe!','Deckung oben, locker auf den Fussballen','Nur 50 % Kraft'],
+    mistake:'Zu früh zu hart schlagen.',easier:'Nur Schattenboxen.',harder:'Tempo-Intervalle.',tip:'Schultern locker machen.'},
+};
+const PRESETS = [
+  {id:'mein1',name:'Mein Zirkel 1',desc:'Deine bekannten Übungen',st:['burpees','split_squat','crunch_mix','overhead_press','calf_raise','lat_pulldown','boxsack_combo']},
+  {id:'mein2',name:'Mein Zirkel 2',desc:'Deine Übungen + Rudern',st:['sumo_squat','db_bench_press','cable_row','biceps_curl','superman','triceps_pushdown','mountain_climber']},
+  {id:'A',name:'Ganzkörper A',desc:'Kraftbetont',st:['goblet_squat','db_bench_press','db_row','boxsack_combo','romanian_deadlift','overhead_press','pallof_press']},
+  {id:'B',name:'Ganzkörper B',desc:'Beine, Rücken, Arme, Core',st:['split_squat','lat_pulldown','cable_woodchopper','calf_raise','biceps_curl','superman','triceps_pushdown']},
+  {id:'C',name:'Kraft & Kondition',desc:'Puls hoch',st:['burpees','cable_row','sumo_squat','boxsack_combo','crunch_mix','face_pull','mountain_climber']},
+];
+const STEPS = {
+  work:{min:15,max:300,step:15,def:150,time:true},
+  rest:{min:0,max:120,step:5,def:30,time:true},
+  roundRest:{min:0,max:300,step:15,def:30,time:true},
+  rounds:{min:1,max:8,step:1,def:2},
+  warmupBlocks:{min:1,max:8,step:1,def:4},
+  warmupWork:{min:15,max:300,step:15,def:150,time:true},
+};
+const GROUPS = ['Beine','Brust','Rücken','Schultern','Arme','Core','Kondition'];
+
+/* =================== EINSTELLUNGEN =================== */
+const LS_KEY='kz_cfg_v1', LS_RUN='kz_run_v1';
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+
+const cfg = Object.assign({
+  circuitId:'mein1', circuits:{}, warmupOn:true, warmupId:'jump_rope',
+  sound:true, voice:false, volume:0.8
+}, lsGet(LS_KEY)||{});
+for(const k in STEPS){ const v=Number(cfg[k]); const s=STEPS[k];
+  cfg[k] = Number.isFinite(v) ? Math.min(s.max,Math.max(s.min,v)) : s.def; }
+['warmupOn','sound'].forEach(k=>{ if(typeof cfg[k]!=='boolean') cfg[k]=true; });
+if(typeof cfg.voice!=='boolean') cfg.voice=false;
+{ const v=Number(cfg.volume); cfg.volume=Number.isFinite(v)?Math.min(1,Math.max(0.1,v)):0.8; }
+if(!PRESETS.some(p=>p.id===cfg.circuitId)) cfg.circuitId=PRESETS[0].id;
+if(!EX[cfg.warmupId]||!EX[cfg.warmupId].warm) cfg.warmupId='jump_rope';
+if(typeof cfg.circuits!=='object'||!cfg.circuits) cfg.circuits={};
+function save(){ lsSet(LS_KEY,cfg); }
+
+function getStations(){
+  const own=cfg.circuits[cfg.circuitId];
+  const list = Array.isArray(own)&&own.length ? own : PRESETS.find(p=>p.id===cfg.circuitId).st;
+  const ok=Array.isArray(list)?list.filter(id=>EX[id]&&!EX[id].warm):[];
+  return ok.length ? ok : PRESETS.find(p=>p.id===cfg.circuitId).st.slice();
+}
+function setStations(list){ cfg.circuits[cfg.circuitId]=list.slice(); save(); }
+
+/* =================== HELFER =================== */
+const $=id=>document.getElementById(id);
+function fmt(sec){ sec=Math.max(0,Math.ceil(sec)); const m=Math.floor(sec/60), s=sec%60; return m+':'+String(s).padStart(2,'0'); }
+function fmtLong(sec){ const m=Math.round(sec/60); return m>=60 ? Math.floor(m/60)+' h '+(m%60)+' min' : m+' min'; }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function figSVG(anim,lie){
+  const arm=s=>`<g class="p-ua${s}"><line x1="50" y1="31" x2="50" y2="44"/><g class="p-fa${s}"><line x1="50" y1="44" x2="50" y2="56"/><circle class="hand" cx="50" cy="57" r="3"/></g></g>`;
+  return `<svg class="fig a-${anim||'calf'}" viewBox="0 0 100 100" aria-hidden="true"><line class="floor" x1="12" y1="90" x2="88" y2="90"/>
+  <g${lie?' transform="translate(0 34) rotate(-90 50 50)"':''}><g class="p-fig"><g class="p-legs"><line class="p-legR" x1="50" y1="56" x2="50" y2="88"/><line class="p-legL" x1="50" y1="56" x2="50" y2="88"/></g>
+  <g class="p-upper"><line x1="50" y1="27" x2="50" y2="56"/><circle class="head" cx="50" cy="19" r="7"/>${arm('R')}${arm('L')}</g></g></g></svg>`;
+}
+
+/* =================== PLAN BAUEN =================== */
+function buildPlan(){
+  const st=getStations(), segs=[];
+  if(cfg.warmupOn){
+    const w=EX[cfg.warmupId];
+    for(let i=0;i<cfg.warmupBlocks;i++){
+      segs.push({type:'warmup',dur:cfg.warmupWork,ex:cfg.warmupId,block:i+1,blocks:cfg.warmupBlocks,
+        note:w.blocks?w.blocks[i%w.blocks.length]:''});
+      if(cfg.rest>0) segs.push({type:'rest',dur:cfg.rest});
+    }
+    // Nach dem Aufwärmen immer mind. eine kurze Umstellpause, auch wenn Pause = 0
+    if(cfg.rest===0) segs.push({type:'rest',dur:15});
+  }
+  for(let r=1;r<=cfg.rounds;r++){
+    st.forEach((id,i)=>{
+      segs.push({type:'work',dur:cfg.work,ex:id,round:r,rounds:cfg.rounds,station:i+1,stations:st.length});
+      const lastSt = i===st.length-1, lastAll = lastSt && r===cfg.rounds;
+      if(lastAll) return;
+      if(lastSt){ const d=cfg.roundRest>0?cfg.roundRest:cfg.rest; if(d>0) segs.push({type:'roundrest',dur:d,round:r}); }
+      else if(cfg.rest>0) segs.push({type:'rest',dur:cfg.rest});
+    });
+  }
+  // "nächste Übung" für jedes Segment ermitteln
+  let next=null;
+  for(let i=segs.length-1;i>=0;i--){ segs[i].next=next; if(segs[i].type==='work'||segs[i].type==='warmup') next=i; }
+  return segs;
+}
+function planTotal(p){ return p.reduce((a,s)=>a+s.dur,0); }
+
+/* =================== AUDIO =================== */
+let actx=null;
+function unlockAudio(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='ambient'; }catch(e){}
+  try{
+    if(!actx){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) actx=new AC(); }
+    if(actx){
+      if(actx.state!=='running') actx.resume();
+      const b=actx.createBuffer(1,1,22050), s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(0);
+    }
+  }catch(e){}
+  if(cfg.voice && 'speechSynthesis' in window){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} }
+}
+function tone(freq,dur,delay=0,type='triangle'){
+  if(!cfg.sound||!actx) return;
+  try{
+    if(actx.state!=='running') actx.resume();
+    const t=actx.currentTime+0.02+delay, o=actx.createOscillator(), g=actx.createGain(), v=cfg.volume;
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+0.015);
+    g.gain.setValueAtTime(v,t+Math.max(0.02,dur-0.05)); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+0.05);
+  }catch(e){}
+}
+const SND={
+  count:()=>tone(880,0.15),
+  start:()=>{tone(1320,0.55)},
+  stop:()=>{tone(523,0.25);tone(392,0.45,0.28)},
+  side:()=>{tone(988,0.12);tone(988,0.12,0.18);tone(988,0.12,0.36)},
+  done:()=>{tone(523,0.18);tone(659,0.18,0.2);tone(784,0.18,0.4);tone(1047,0.6,0.6)},
+};
+let deVoice=null;
+function pickVoice(){ try{ const v=speechSynthesis.getVoices(); deVoice=v.find(x=>/^de(-|_)CH/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))||null; }catch(e){} }
+if('speechSynthesis' in window){ pickVoice(); try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){} }
+function say(text,delay=0){
+  if(!cfg.voice||!('speechSynthesis' in window)) return;
+  setTimeout(()=>{ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=deVoice?deVoice.lang:'de-DE'; if(deVoice)u.voice=deVoice; u.rate=1.05; speechSynthesis.speak(u);}catch(e){} },delay);
+}
+
+/* =================== WAKE LOCK =================== */
+let wake=null;
+async function reqWake(){
+  if(!('wakeLock' in navigator)||wake) return;
+  try{ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{wake=null;}); }catch(e){ wake=null; }
+}
+function relWake(){ try{ if(wake) wake.release(); }catch(e){} wake=null; }
+
+/* =================== TIMER-ENGINE =================== */
+const S={plan:[],idx:0,segEnd:0,paused:false,pausedLeft:0,running:false,lastBeep:null,sideDone:false,startedAt:0,shownIdx:-1};
+let ticker=null;
+
+function segLeftMs(){ return S.paused ? S.pausedLeft : S.segEnd-Date.now(); }
+
+function startWorkout(plan,idx=0,leftMs=null,paused=false){
+  if(!Array.isArray(plan)||!plan.length||!plan[idx]){ show('home'); return; }
+  S.plan=plan; S.idx=idx; S.running=true; S.paused=paused; S.lastBeep=null; S.sideDone=false; S.shownIdx=-1;
+  S.startedAt=Date.now();
+  const left = leftMs!=null ? leftMs : plan[idx].dur*1000;
+  if(paused){ S.pausedLeft=left; } else { S.segEnd=Date.now()+left; }
+  if(leftMs!=null){ const seg=plan[idx]; S.sideDone = left <= seg.dur*500; }
+  show('workout'); reqWake();
+  if(!paused) onEnter(true);
+  clearInterval(ticker); ticker=setInterval(tick,100); tick();
+}
+
+function onEnter(withSound){
+  const seg=S.plan[S.idx]; S.lastBeep=null; S.sideDone=false;
+  if(!withSound) return;
+  if(seg.type==='work'||seg.type==='warmup'){ SND.start(); say(seg.type==='warmup' && seg.note ? seg.note : EX[seg.ex].name); }
+  else { SND.stop(); const n=seg.next!=null?S.plan[seg.next]:null; say(seg.type==='roundrest'?'Runde geschafft. Pause.':'Pause.'+(n?' Als nächstes: '+EX[n.ex].name:''),600); }
+}
+
+function tick(){
+  if(!S.running) return;
+  if(!S.paused){
+    const now=Date.now();
+    let left=S.segEnd-now;
+    while(left<=0){
+      if(S.idx>=S.plan.length-1){ finish(); return; }
+      const late=-left;
+      S.idx++; S.segEnd+=S.plan[S.idx].dur*1000; left=S.segEnd-now;
+      onEnter(late<1500 && left>0);   // nach langer Hintergrundzeit: keine Ton-Lawine
+    }
+    const seg=S.plan[S.idx], sec=Math.ceil(left/1000);
+    if(sec<=3 && sec>=1 && seg.dur>=5 && S.lastBeep!==sec){
+      S.lastBeep=sec;
+      if(sec*1000-left<600) SND.count();
+    }
+    if(seg.type==='work' && EX[seg.ex].sides && !S.sideDone && left<=seg.dur*500){
+      S.sideDone=true;
+      if(seg.dur*500-left<1500){ SND.side(); say('Seite wechseln'); }
+      $('wSide').classList.remove('hidden'); setTimeout(()=>$('wSide').classList.add('hidden'),4000);
+    }
+  }
+  render();
+  persistRun();
+}
+
+let lastPersist=0;
+function persistRun(force){
+  const now=Date.now(); if(!force && now-lastPersist<1000) return; lastPersist=now;
+  if(!S.running){ lsDel(LS_RUN); return; }
+  lsSet(LS_RUN,{plan:S.plan,idx:S.idx,left:segLeftMs(),at:now});
+}
+
+function goTo(i){
+  if(i<0) i=0;
+  if(i>=S.plan.length){ finish(); return; }
+  S.idx=i; const ms=S.plan[i].dur*1000;
+  if(S.paused) S.pausedLeft=ms; else S.segEnd=Date.now()+ms;
+  $('wSide').classList.add('hidden');
+  onEnter(!S.paused); tick(); persistRun(true);
+}
+function skip(){ goTo(S.idx+1); }
+function back(){
+  const elapsed=S.plan[S.idx].dur*1000-segLeftMs();
+  goTo(elapsed>3000 ? S.idx : S.idx-1);
+}
+function togglePause(){
+  unlockAudio();
+  if(S.paused){ S.paused=false; S.segEnd=Date.now()+S.pausedLeft; reqWake(); }
+  else { S.pausedLeft=Math.max(0,S.segEnd-Date.now()); S.paused=true; try{speechSynthesis.cancel()}catch(e){} }
+  tick(); persistRun(true);
+}
+function stopWorkout(){
+  S.running=false; clearInterval(ticker); relWake(); lsDel(LS_RUN);
+  try{speechSynthesis.cancel()}catch(e){}
+}
+function finish(){
+  const total=planTotal(S.plan), n=S.plan.filter(s=>s.type==='work').length;
+  stopWorkout(); SND.done(); say('Training beendet. Super gemacht!');
+  $('doneText').textContent=`${n} Stationen · ${fmtLong(total)} Trainingsplan`;
+  show('done');
+}
+
+/* =================== RENDER WORKOUT =================== */
+const COLORS={work:'var(--work)',rest:'var(--rest)',roundrest:'var(--round)',warmup:'var(--warm)'};
+function setText(el,t){ if(el.textContent!==t) el.textContent=t; }
+function render(){
+  const seg=S.plan[S.idx], left=segLeftMs(), w=$('workout');
+  if(S.shownIdx!==S.idx){
+    S.shownIdx=S.idx;
+    w.style.setProperty('--accent',COLORS[seg.type]);
+    const isWork=seg.type==='work'||seg.type==='warmup';
+    const exId=isWork?seg.ex:(seg.next!=null?S.plan[seg.next].ex:null);
+    const ex=exId?EX[exId]:null;
+    setText($('wChip'),{work:'ÜBUNG',rest:'PAUSE',roundrest:'RUNDENPAUSE',warmup:'AUFWÄRMEN'}[seg.type]);
+    let pos='';
+    if(seg.type==='warmup') pos=`Block ${seg.block}/${seg.blocks}`;
+    else if(seg.type==='work') pos=`Station ${seg.station}/${seg.stations} · Runde ${seg.round}/${seg.rounds}`;
+    else if(seg.type==='roundrest') pos=`Runde ${seg.round} geschafft 💪`;
+    else if(seg.next!=null){ const n=S.plan[seg.next]; pos = n.type==='work'?`Gleich: Station ${n.station}/${n.stations} · Runde ${n.round}`:`Gleich: Aufwärmen ${n.block}/${n.blocks}`; }
+    setText($('wPos'),pos);
+    setText($('wLabel'),isWork?'':(ex?'Als nächstes':'Gleich geschafft'));
+    $('wFig').innerHTML=ex?figSVG(ex.anim,ex.lie):'';
+    setText($('wName'),ex?ex.name:'Letzte Pause');
+    let extra='';
+    if(ex){
+      const note = seg.type==='warmup'?seg.note : (!isWork && seg.next!=null && S.plan[seg.next].type==='warmup' ? S.plan[seg.next].note : '');
+      extra = note ? '▶ '+note : (ex.tip?'💡 '+ex.tip:'');
+      if(ex.sides && !/wechseln/.test(extra)) extra+=' (Seitenwechsel zur Halbzeit)';
+    }
+    setText($('wExtra'),extra);
+    $('wCues').innerHTML=ex?ex.cues.map(c=>`<li>${esc(c)}</li>`).join(''):'';
+    $('wInfo').classList.toggle('hidden',!ex);
+    $('wInfo').dataset.ex=exId||'';
+    // Vorschau auf das, was nach der aktuellen Übung kommt
+    let nx='';
+    if(isWork){
+      const after=seg.next!=null?S.plan[seg.next]:null;
+      nx = after ? `Danach: <b>${esc(EX[after.ex].name)}</b>` : '<b>Letzte Übung – gib alles! 🔥</b>';
+    } else {
+      const n=seg.next!=null?S.plan[seg.next]:null, n2=n&&n.next!=null?S.plan[n.next]:null;
+      nx = n2 ? `Danach: ${esc(EX[n2.ex].name)}` : (n?'Danach: fertig 🏁':'');
+    }
+    $('wNext').innerHTML=nx; $('wNext').classList.toggle('hidden',!nx);
+  }
+  const t=$('wTimer');
+  setText(t,fmt(left/1000));
+  t.classList.toggle('last',!S.paused && left<=3000 && left>0);
+  $('wSeg').style.width=(100*(1-left/(seg.dur*1000))).toFixed(1)+'%';
+  const total=planTotal(S.plan);
+  let done=0; for(let i=0;i<S.idx;i++) done+=S.plan[i].dur;
+  done+=seg.dur-left/1000;
+  $('wProg').style.width=(100*done/total).toFixed(2)+'%';
+  const pb=$('playBtn'), want=S.paused?'play':'pause';
+  if(pb.dataset.icon!==want){ pb.dataset.icon=want; pb.innerHTML=S.paused?'<svg viewBox="0 0 24 24" style="color:#000"><path d="M7 4l13 8-13 8z"/></svg>':'<svg viewBox="0 0 24 24" style="color:#000"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'; }
+  $('playBtn').setAttribute('aria-label',S.paused?'Weiter':'Pause');
+  w.classList.toggle('paused',S.paused);
+  if(S.paused) setText($('wLabel'),'⏸ Angehalten');
+  else if(seg.type==='work'||seg.type==='warmup') setText($('wLabel'),'');
+  else setText($('wLabel'),seg.next!=null?'Als nächstes':'Gleich geschafft');
+}
+
+/* =================== HOME =================== */
+function show(id){
+  ['home','workout','done'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+  $('startbar').classList.toggle('hidden',id!=='home');
+  if(id==='home') renderHome();
+  window.scrollTo(0,0);
+}
+function exOptions(sel){
+  return GROUPS.map(g=>`<optgroup label="${g}">`+Object.keys(EX).filter(k=>EX[k].group===g)
+    .map(k=>`<option value="${k}"${k===sel?' selected':''}>${esc(EX[k].name)}</option>`).join('')+'</optgroup>').join('');
+}
+function validRun(r){
+  return r && Array.isArray(r.plan) && r.plan[r.idx] && Number.isFinite(r.left) && Number.isFinite(r.at)
+    && r.plan.every(s=>s && s.dur>0 && (s.ex==null || EX[s.ex])) && Date.now()-r.at<3*3600*1000;
+}
+function renderHome(){
+  $('circuits').innerHTML=PRESETS.map(p=>`<button class="cbtn${p.id===cfg.circuitId?' sel':''}" data-c="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.desc)}${cfg.circuits[p.id]?' · angepasst':''}</span></button>`).join('');
+  const st=getStations();
+  $('stCount').textContent='('+st.length+')';
+  $('stations').innerHTML=st.map((id,i)=>`<div class="station"><span class="num">${i+1}</span>
+    <select data-i="${i}" aria-label="Station ${i+1}">${exOptions(id)}</select>
+    <button class="ibtn" data-info="${id}" aria-label="Info">ⓘ</button>
+    <button class="ibtn" data-del="${i}" aria-label="Station entfernen"${st.length<=1?' disabled':''}>✕</button></div>`).join('');
+  $('addSt').disabled=st.length>=12;
+  $('resetSt').disabled=!cfg.circuits[cfg.circuitId];
+  $('warmupOn').checked=cfg.warmupOn;
+  $('warmupId').innerHTML=Object.keys(EX).filter(k=>EX[k].warm).map(k=>`<option value="${k}"${k===cfg.warmupId?' selected':''}>${esc(EX[k].name)}</option>`).join('');
+  $('warmupId').disabled=!cfg.warmupOn;
+  document.querySelectorAll('.stepper').forEach(el=>{
+    const k=el.dataset.key, s=STEPS[k];
+    el.innerHTML=`<button data-d="-1" aria-label="weniger"${cfg[k]<=s.min?' disabled':''}>−</button><output>${s.time?fmt(cfg[k]):cfg[k]}</output><button data-d="1" aria-label="mehr"${cfg[k]>=s.max?' disabled':''}>+</button>`;
+  });
+  $('sound').checked=cfg.sound; $('voice').checked=cfg.voice; $('volume').value=cfg.volume;
+  $('totalTime').textContent='Dauer ca. '+fmtLong(planTotal(buildPlan()))+' · '+getStations().length+' Stationen × '+cfg.rounds+' Runden';
+  $('wakeWarn').classList.toggle('hidden','wakeLock' in navigator);
+  const run=lsGet(LS_RUN);
+  if(validRun(run)){
+    const seg=run.plan[run.idx];
+    $('resumeText').textContent=`Unterbrochenes Training: ${seg.ex?EX[seg.ex]?.name||'':'Pause'} (${fmt(run.left/1000)} übrig).`;
+    $('resumeBox').classList.remove('hidden');
+  } else { if(run) lsDel(LS_RUN); $('resumeBox').classList.add('hidden'); }
+}
+
+/* =================== MODAL =================== */
+function openModal(html){ $('sheet').innerHTML=html+'<button class="close" data-close>Schliessen</button>'; $('modal').classList.remove('hidden'); $('sheet').scrollTop=0; }
+function closeModal(){ $('modal').classList.add('hidden'); $('sheet').innerHTML=''; }
+function exDetail(id){
+  const e=EX[id]; if(!e) return;
+  openModal(`<div class="figwrap" style="--accent:var(--work)">${figSVG(e.anim,e.lie)}</div><h3>${esc(e.name)}</h3><p class="muscle">${esc(e.muscle)}</p>
+   <dl><dt>Ausführung</dt><dd><ul class="cues" style="--accent:var(--work)">${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></dd>
+   ${e.blocks?`<dt>Blöcke</dt><dd>${e.blocks.map((b,i)=>`${i+1}. ${esc(b)}`).join('<br>')}</dd>`:''}
+   <dt>Typischer Fehler</dt><dd>⚠️ ${esc(e.mistake)}</dd>
+   <dt>Leichter</dt><dd>⬇️ ${esc(e.easier)}</dd>
+   <dt>Schwerer</dt><dd>⬆️ ${esc(e.harder)}</dd>
+   <dt>Tipp für ${fmt(cfg.work)} min</dt><dd>💡 ${esc(e.tip)}</dd>
+   ${e.sides?'<dt>Seitenwechsel</dt><dd>↔ Zur Halbzeit ertönt ein Signal zum Seitenwechsel.</dd>':''}</dl>`);
+}
+function library(){
+  openModal('<h3>Übungen</h3>'+[...GROUPS,'Aufwärmen'].map(g=>`<h2>${g}</h2>`+Object.keys(EX).filter(k=>EX[k].group===g)
+    .map(k=>`<button class="libitem" data-info="${k}"><b>${esc(EX[k].name)}</b><span>${esc(EX[k].muscle)}</span></button>`).join('')).join(''));
+}
+
+/* =================== EVENTS =================== */
+$('circuits').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; cfg.circuitId=b.dataset.c; save(); renderHome(); });
+$('stations').addEventListener('change',e=>{ if(e.target.dataset.i==null) return; const st=getStations(); st[+e.target.dataset.i]=e.target.value; setStations(st); renderHome(); });
+$('stations').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]'); if(d){ const st=getStations(); if(st.length>1){ st.splice(+d.dataset.del,1); setStations(st); renderHome(); } return; }
+  const i=e.target.closest('[data-info]'); if(i) exDetail(i.dataset.info);
+});
+$('addSt').onclick=()=>{ const st=getStations(); if(st.length<12){ st.push('burpees'); setStations(st); renderHome(); } };
+$('resetSt').onclick=()=>{ delete cfg.circuits[cfg.circuitId]; save(); renderHome(); };
+$('warmupOn').onchange=e=>{ cfg.warmupOn=e.target.checked; save(); renderHome(); };
+$('warmupId').onchange=e=>{ cfg.warmupId=e.target.value; save(); renderHome(); };
+document.querySelectorAll('.stepper').forEach(el=>el.addEventListener('click',e=>{
+  const b=e.target.closest('[data-d]'); if(!b) return; const k=el.dataset.key, s=STEPS[k];
+  cfg[k]=Math.min(s.max,Math.max(s.min,cfg[k]+s.step*Number(b.dataset.d))); save(); renderHome();
+}));
+$('sound').onchange=e=>{ cfg.sound=e.target.checked; save(); };
+$('voice').onchange=e=>{ cfg.voice=e.target.checked; save(); if(cfg.voice){ unlockAudio(); say('Sprachansage ist an'); } };
+$('volume').oninput=e=>{ cfg.volume=Number(e.target.value); save(); };
+$('testSound').onclick=()=>{ unlockAudio(); SND.count(); setTimeout(SND.count,1000); setTimeout(SND.count,2000); setTimeout(SND.start,3000); say('Test. Burpees.',3800); };
+$('openLib').onclick=library;
+$('modal').addEventListener('click',e=>{
+  if(e.target===$('modal')||e.target.closest('[data-close]')){ closeModal(); return; }
+  const i=e.target.closest('[data-info]'); if(i) exDetail(i.dataset.info);
+});
+
+$('startBtn').onclick=()=>{ unlockAudio(); startWorkout(buildPlan()); };
+$('resumeYes').onclick=()=>{ const r=lsGet(LS_RUN); if(!validRun(r)){lsDel(LS_RUN);renderHome();return;} unlockAudio(); startWorkout(r.plan,r.idx,Math.max(1000,r.left),true); };
+$('resumeNo').onclick=()=>{ lsDel(LS_RUN); renderHome(); };
+$('playBtn').onclick=()=>{ if(navOk()) togglePause(); };
+let lastNav=0;
+function navOk(){ const n=Date.now(); if(n-lastNav<450) return false; lastNav=n; return true; }
+$('skipBtn').onclick=()=>{ if(!navOk()) return; unlockAudio(); skip(); };
+$('prevBtn').onclick=()=>{ if(!navOk()) return; unlockAudio(); back(); };
+$('wInfo').onclick=()=>{ if($('wInfo').dataset.ex) exDetail($('wInfo').dataset.ex); };
+$('stopBtn').onclick=()=>{
+  if(confirm('Training wirklich beenden?')){ stopWorkout(); show('home'); }
+};
+$('homeBtn').onclick=()=>show('home');
+$('tapAudioBtn').onclick=()=>{ unlockAudio(); $('tapAudio').classList.add('hidden'); };
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible' && S.running){
+    reqWake();
+    if(actx && actx.state!=='running'){
+      actx.resume().catch(()=>{}).then(()=>{ if(actx.state!=='running' && cfg.sound) $('tapAudio').classList.remove('hidden'); });
+    }
+    tick();
+  } else if(document.visibilityState==='hidden' && S.running){ persistRun(true); }
+});
+window.addEventListener('pagehide',()=>{ if(S.running) persistRun(true); });
+
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+show('home');
+</script>
+</body>
+</html>
