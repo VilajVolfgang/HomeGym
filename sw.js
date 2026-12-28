@@ -1,6 +1,6 @@
 // Offline-Cache: App funktioniert auch ohne WLAN im Keller.
 // Bei einer neuen Version die Nummer erhöhen.
-const CACHE = 'keller-zirkel-v2';
+const CACHE = 'keller-zirkel-v3';
 const FILES = ['./', './index.html', './icon-180.png'];
 
 self.addEventListener('install', e => {

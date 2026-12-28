@@ -225,7 +225,7 @@ input[type=range]{width:150px;height:44px;accent-color:var(--work)}
     <div class="set"><label>Dauer je Block</label><div class="stepper" data-key="warmupWork"></div></div>
   </div>
 
-  <h2>Zeiten</h2>
+  <h2>Zeiten <small style="text-transform:none;letter-spacing:0">(gelten für diesen Plan)</small></h2>
   <div class="card">
     <div class="set"><label>Übung<small>Arbeitszeit pro Station</small></label><div class="stepper" data-key="work"></div></div>
     <div class="set"><label>Pause<small>zwischen Stationen</small></label><div class="stepper" data-key="rest"></div></div>
@@ -394,7 +394,44 @@ const EX = {
     cues:['Schultern auf der Bank (oder Rücken auf der Matte)','Hüfte hochdrücken, Gesäss anspannen','Rippen unten lassen'],
     mistake:'Hohlkreuz statt Hüftstreckung.',easier:'Am Boden.',harder:'Einbeinig oder Langhantel auf der Hüfte.',
     tip:'Letzte 30 s oben halten mit kleinen Pulsen.'},
+  /* Sanfte Übungen (u. a. für Betina) */
+  box_squat:{name:'Kniebeuge auf die Bank',group:'Beine',muscle:'Oberschenkel, Gesäss',anim:'squat',
+    cues:['Vor die Bank stellen, Füsse hüftbreit','Langsam nach hinten absitzen, kurz antippen','Über die Fersen wieder aufstehen','Knie zeigen in Richtung Zehen'],
+    mistake:'Ins Sitzen plumpsen lassen, Knie fallen nach innen.',easier:'Ganz hinsetzen und mit Hilfe der Hände aufstehen.',harder:'Leichte Kurzhantel vor der Brust halten.',
+    tip:'Ruhiges Tempo: 3 s runter, 2 s hoch.'},
+  incline_pushup:{name:'Liegestütz an der Bank',group:'Brust',muscle:'Brust, Schultern, Trizeps',anim:'pushfwd',
+    cues:['Hände schulterbreit auf der Bank','Körper bildet eine Linie Kopf bis Fersen','Brust langsam zur Bank senken','Wegdrücken und dabei ausatmen'],
+    mistake:'Hüfte hängt durch oder Po steckt in die Luft.',easier:'An der Wand im Stehen.',harder:'Hände auf eine tiefere Stufe.',
+    tip:'Lieber kleine saubere Wiederholungen mit kurzen Pausen.'},
+  bird_dog:{name:'Bird Dog',group:'Core',muscle:'Rücken, Rumpf, Gesäss',anim:'lift',lie:true,
+    cues:['Vierfüsslerstand auf der Matte','Rechten Arm und linkes Bein lang strecken','2 s halten, Rücken bleibt flach','Seite wechseln'],
+    mistake:'Ins Hohlkreuz fallen, Becken kippt seitlich.',easier:'Nur das Bein strecken, Hände bleiben am Boden.',harder:'Länger halten (5 s).',
+    tip:'Langsam abwechselnd links/rechts.'},
+  heel_taps:{name:'Fersentippen in Rückenlage',group:'Core',muscle:'Tiefe Bauchmuskeln',anim:'run',lie:true,
+    cues:['Rückenlage, Beine angewinkelt in der Luft (90°)','Unterer Rücken bleibt sanft am Boden','Abwechselnd eine Ferse zum Boden tippen','Beim Absenken ausatmen'],
+    mistake:'Rücken hebt ab ins Hohlkreuz, Bauch wölbt sich nach oben.',easier:'Füsse am Boden, nur ein Bein abwechselnd anheben.',harder:'Bein weiter strecken beim Absenken.',
+    tip:'Langsam und kontrolliert, keine Eile.'},
+  step_up:{name:'Step-up auf die Stufe',group:'Beine',muscle:'Oberschenkel, Gesäss',anim:'calf',sides:true,
+    cues:['Unterste Treppenstufe, am Geländer halten','Ganzen Fuss auf die Stufe setzen','Über das vordere Bein hochdrücken','Langsam wieder runter'],
+    mistake:'Mit dem hinteren Bein abstossen, Knie fällt nach innen.',easier:'Niedrigere Stufe, mehr festhalten.',harder:'Leichte Kurzhanteln in den Händen.',
+    tip:'Halbzeit: Bein wechseln (Ton).'},
+  clamshell:{name:'Clamshell / Muschel',group:'Beine',muscle:'Hüfte, seitliches Gesäss',anim:'bridge',lie:true,sides:true,
+    cues:['Seitlage, Knie angewinkelt, Füsse zusammen','Oberes Knie öffnen wie eine Muschel','Becken bleibt ruhig, nicht nach hinten kippen','Langsam schliessen'],
+    mistake:'Becken rollt mit nach hinten.',easier:'Kleinerer Bewegungsweg.',harder:'Miniband oberhalb der Knie.',
+    tip:'Halbzeit: Seite wechseln (Ton).'},
+  seated_press:{name:'Schulterdrücken sitzend (leicht)',group:'Schultern',muscle:'Schultern, Trizeps',anim:'press',
+    cues:['Aufrecht auf der Bank sitzen, Rücken angelehnt','Leichte Kurzhanteln auf Schulterhöhe','Nach oben drücken und ausatmen','Langsam zurück'],
+    mistake:'Hohlkreuz, Schultern hochziehen.',easier:'Abwechselnd einarmig.',harder:'Etwas mehr Gewicht.',
+    tip:'Sehr leicht wählen, gleichmässiges Tempo.'},
+  hammer_curl:{name:'Hammercurls (leicht)',group:'Arme',muscle:'Bizeps, Unterarme',anim:'curl',
+    cues:['Daumen zeigen nach oben','Ellbogen bleiben am Körper','Hochcurlen und ausatmen','Langsam ablassen'],
+    mistake:'Schwung aus dem Rücken.',easier:'Abwechselnd.',harder:'Langsamer ablassen.',
+    tip:'Leichtes Gewicht, ruhiges Tempo.'},
   /* Aufwärmen */
+  gentle_warmup:{name:'Sanft (ohne Springen)',group:'Aufwärmen',muscle:'Kreislauf, Mobilität',anim:'run',warm:true,
+    blocks:['Laufband gehen oder am Ort marschieren','Seitschritte mit Armschwung','Mobilisation: Katze-Kuh im Vierfüsslerstand + Hüftkreisen'],
+    cues:['Locker und aufrecht','Ruhig atmen','Nichts springen'],
+    mistake:'Zu schnell starten.',easier:'Nur gehen.',harder:'Zügiger gehen, etwas Steigung.',tip:'Puls nur leicht anheben.'},
   jump_rope:{name:'Springseil',group:'Aufwärmen',muscle:'Kondition, Waden',anim:'rope',warm:true,
     blocks:['Grundsprung locker','Wechselschritt','Seitwärts-Hüpfer','30 s schnell / 30 s locker'],
     cues:['Auf den Fussballen landen','Handgelenke drehen, nicht Arme','Locker und aufrecht'],
@@ -412,7 +449,10 @@ const EX = {
     cues:['Am Sack: Bandagen + Handschuhe!','Deckung oben, locker auf den Fussballen','Nur 50 % Kraft'],
     mistake:'Zu früh zu hart schlagen.',easier:'Nur Schattenboxen.',harder:'Tempo-Intervalle.',tip:'Schultern locker machen.'},
 };
+const BETINA_SET={work:60,rest:30,roundRest:30,rounds:2,warmupOn:true,warmupId:'gentle_warmup',warmupBlocks:3,warmupWork:120};
 const PRESETS = [
+  {id:'betina1',name:'Betina Trainingsplan 1',desc:'Grundlagen · sanft',set:BETINA_SET,cue:'Bei Anstrengung ausatmen, Beckenboden sanft anheben',st:['box_squat','cable_row','glute_bridge','incline_pushup','bird_dog','face_pull','heel_taps']},
+  {id:'betina2',name:'Betina Trainingsplan 2',desc:'Aufbau · sanft',set:BETINA_SET,cue:'Bei Anstrengung ausatmen, Beckenboden sanft anheben',st:['step_up','lat_pulldown','clamshell','seated_press','romanian_deadlift','hammer_curl','pallof_press']},
   {id:'mein1',name:'Mein Zirkel 1',desc:'Deine bekannten Übungen',st:['burpees','split_squat','crunch_mix','overhead_press','calf_raise','lat_pulldown','boxsack_combo']},
   {id:'mein2',name:'Mein Zirkel 2',desc:'Deine Übungen + Rudern',st:['sumo_squat','db_bench_press','cable_row','biceps_curl','superman','triceps_pushdown','mountain_climber']},
   {id:'A',name:'Ganzkörper A',desc:'Kraftbetont',st:['goblet_squat','db_bench_press','db_row','boxsack_combo','romanian_deadlift','overhead_press','pallof_press']},
@@ -447,6 +487,17 @@ if(typeof cfg.voice!=='boolean') cfg.voice=false;
 if(!PRESETS.some(p=>p.id===cfg.circuitId)) cfg.circuitId=PRESETS[0].id;
 if(!EX[cfg.warmupId]||!EX[cfg.warmupId].warm) cfg.warmupId='jump_rope';
 if(typeof cfg.circuits!=='object'||!cfg.circuits) cfg.circuits={};
+const PLAN_KEYS=[...Object.keys(STEPS),'warmupOn','warmupId'];
+if(typeof cfg.per!=='object'||!cfg.per) cfg.per={};
+PRESETS.forEach(pr=>{
+  const src=Object.assign({}, pr.set || {warmupOn:cfg.warmupOn,warmupId:cfg.warmupId,...Object.fromEntries(Object.keys(STEPS).map(k=>[k,cfg[k]]))});
+  const cur=Object.assign(src, (cfg.per[pr.id] && typeof cfg.per[pr.id]==='object') ? cfg.per[pr.id] : {});
+  for(const k in STEPS){ const v=Number(cur[k]), st=STEPS[k]; cur[k]=Number.isFinite(v)?Math.min(st.max,Math.max(st.min,v)):st.def; }
+  if(typeof cur.warmupOn!=='boolean') cur.warmupOn=true;
+  if(!EX[cur.warmupId]||!EX[cur.warmupId].warm) cur.warmupId=pr.set?pr.set.warmupId:'jump_rope';
+  cfg.per[pr.id]=Object.fromEntries(PLAN_KEYS.map(k=>[k,cur[k]]));
+});
+function P(){ return cfg.per[cfg.circuitId]; }
 function save(){ lsSet(LS_KEY,cfg); }
 
 function getStations(){
@@ -471,24 +522,24 @@ function figSVG(anim,lie){
 
 /* =================== PLAN BAUEN =================== */
 function buildPlan(){
-  const st=getStations(), segs=[];
-  if(cfg.warmupOn){
-    const w=EX[cfg.warmupId];
-    for(let i=0;i<cfg.warmupBlocks;i++){
-      segs.push({type:'warmup',dur:cfg.warmupWork,ex:cfg.warmupId,block:i+1,blocks:cfg.warmupBlocks,
+  const st=getStations(), segs=[], pcue=(PRESETS.find(p=>p.id===cfg.circuitId)||{}).cue||'';
+  if(P().warmupOn){
+    const w=EX[P().warmupId];
+    for(let i=0;i<P().warmupBlocks;i++){
+      segs.push({type:'warmup',dur:P().warmupWork,ex:P().warmupId,block:i+1,blocks:P().warmupBlocks,
         note:w.blocks?w.blocks[i%w.blocks.length]:''});
-      if(cfg.rest>0) segs.push({type:'rest',dur:cfg.rest});
+      if(P().rest>0) segs.push({type:'rest',dur:P().rest});
     }
     // Nach dem Aufwärmen immer mind. eine kurze Umstellpause, auch wenn Pause = 0
-    if(cfg.rest===0) segs.push({type:'rest',dur:15});
+    if(P().rest===0) segs.push({type:'rest',dur:15});
   }
-  for(let r=1;r<=cfg.rounds;r++){
+  for(let r=1;r<=P().rounds;r++){
     st.forEach((id,i)=>{
-      segs.push({type:'work',dur:cfg.work,ex:id,round:r,rounds:cfg.rounds,station:i+1,stations:st.length});
-      const lastSt = i===st.length-1, lastAll = lastSt && r===cfg.rounds;
+      segs.push({type:'work',dur:P().work,ex:id,pcue:pcue,round:r,rounds:P().rounds,station:i+1,stations:st.length});
+      const lastSt = i===st.length-1, lastAll = lastSt && r===P().rounds;
       if(lastAll) return;
-      if(lastSt){ const d=cfg.roundRest>0?cfg.roundRest:cfg.rest; if(d>0) segs.push({type:'roundrest',dur:d,round:r}); }
-      else if(cfg.rest>0) segs.push({type:'rest',dur:cfg.rest});
+      if(lastSt){ const d=P().roundRest>0?P().roundRest:P().rest; if(d>0) segs.push({type:'roundrest',dur:d,round:r}); }
+      else if(P().rest>0) segs.push({type:'rest',dur:P().rest});
     });
   }
   // "nächste Übung" für jedes Segment ermitteln
@@ -661,7 +712,8 @@ function render(){
       if(ex.sides && !/wechseln/.test(extra)) extra+=' (Seitenwechsel zur Halbzeit)';
     }
     setText($('wExtra'),extra);
-    $('wCues').innerHTML=ex?ex.cues.map(c=>`<li>${esc(c)}</li>`).join(''):'';
+    const pc=isWork?seg.pcue:(seg.next!=null?S.plan[seg.next].pcue:'');
+    $('wCues').innerHTML=ex?(pc?[pc]:[]).concat(ex.cues).map(c=>`<li>${esc(c)}</li>`).join(''):'';
     $('wInfo').classList.toggle('hidden',!ex);
     $('wInfo').dataset.ex=exId||'';
     // Vorschau auf das, was nach der aktuellen Übung kommt
@@ -717,15 +769,15 @@ function renderHome(){
     <button class="ibtn" data-del="${i}" aria-label="Station entfernen"${st.length<=1?' disabled':''}>✕</button></div>`).join('');
   $('addSt').disabled=st.length>=12;
   $('resetSt').disabled=!cfg.circuits[cfg.circuitId];
-  $('warmupOn').checked=cfg.warmupOn;
-  $('warmupId').innerHTML=Object.keys(EX).filter(k=>EX[k].warm).map(k=>`<option value="${k}"${k===cfg.warmupId?' selected':''}>${esc(EX[k].name)}</option>`).join('');
-  $('warmupId').disabled=!cfg.warmupOn;
+  $('warmupOn').checked=P().warmupOn;
+  $('warmupId').innerHTML=Object.keys(EX).filter(k=>EX[k].warm).map(k=>`<option value="${k}"${k===P().warmupId?' selected':''}>${esc(EX[k].name)}</option>`).join('');
+  $('warmupId').disabled=!P().warmupOn;
   document.querySelectorAll('.stepper').forEach(el=>{
     const k=el.dataset.key, s=STEPS[k];
-    el.innerHTML=`<button data-d="-1" aria-label="weniger"${cfg[k]<=s.min?' disabled':''}>−</button><output>${s.time?fmt(cfg[k]):cfg[k]}</output><button data-d="1" aria-label="mehr"${cfg[k]>=s.max?' disabled':''}>+</button>`;
+    el.innerHTML=`<button data-d="-1" aria-label="weniger"${P()[k]<=s.min?' disabled':''}>−</button><output>${s.time?fmt(P()[k]):P()[k]}</output><button data-d="1" aria-label="mehr"${P()[k]>=s.max?' disabled':''}>+</button>`;
   });
   $('sound').checked=cfg.sound; $('voice').checked=cfg.voice; $('volume').value=cfg.volume;
-  $('totalTime').textContent='Dauer ca. '+fmtLong(planTotal(buildPlan()))+' · '+getStations().length+' Stationen × '+cfg.rounds+' Runden';
+  $('totalTime').textContent='Dauer ca. '+fmtLong(planTotal(buildPlan()))+' · '+getStations().length+' Stationen × '+P().rounds+' Runden';
   $('wakeWarn').classList.toggle('hidden','wakeLock' in navigator);
   const run=lsGet(LS_RUN);
   if(validRun(run)){
@@ -746,7 +798,7 @@ function exDetail(id){
    <dt>Typischer Fehler</dt><dd>⚠️ ${esc(e.mistake)}</dd>
    <dt>Leichter</dt><dd>⬇️ ${esc(e.easier)}</dd>
    <dt>Schwerer</dt><dd>⬆️ ${esc(e.harder)}</dd>
-   <dt>Tipp für ${fmt(cfg.work)} min</dt><dd>💡 ${esc(e.tip)}</dd>
+   <dt>Tipp für ${fmt(P().work)} min</dt><dd>💡 ${esc(e.tip)}</dd>
    ${e.sides?'<dt>Seitenwechsel</dt><dd>↔ Zur Halbzeit ertönt ein Signal zum Seitenwechsel.</dd>':''}</dl>`);
 }
 function library(){
@@ -763,11 +815,11 @@ $('stations').addEventListener('click',e=>{
 });
 $('addSt').onclick=()=>{ const st=getStations(); if(st.length<12){ st.push('burpees'); setStations(st); renderHome(); } };
 $('resetSt').onclick=()=>{ delete cfg.circuits[cfg.circuitId]; save(); renderHome(); };
-$('warmupOn').onchange=e=>{ cfg.warmupOn=e.target.checked; save(); renderHome(); };
-$('warmupId').onchange=e=>{ cfg.warmupId=e.target.value; save(); renderHome(); };
+$('warmupOn').onchange=e=>{ P().warmupOn=e.target.checked; save(); renderHome(); };
+$('warmupId').onchange=e=>{ P().warmupId=e.target.value; save(); renderHome(); };
 document.querySelectorAll('.stepper').forEach(el=>el.addEventListener('click',e=>{
   const b=e.target.closest('[data-d]'); if(!b) return; const k=el.dataset.key, s=STEPS[k];
-  cfg[k]=Math.min(s.max,Math.max(s.min,cfg[k]+s.step*Number(b.dataset.d))); save(); renderHome();
+  P()[k]=Math.min(s.max,Math.max(s.min,P()[k]+s.step*Number(b.dataset.d))); save(); renderHome();
 }));
 $('sound').onchange=e=>{ cfg.sound=e.target.checked; save(); };
 $('voice').onchange=e=>{ cfg.voice=e.target.checked; save(); if(cfg.voice){ unlockAudio(); say('Sprachansage ist an'); } };
